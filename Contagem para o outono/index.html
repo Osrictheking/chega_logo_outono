@@ -1,108 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#22c55e">
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Contagem regressiva para o outono de 2026</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      color: #f1f5f9;
-      font-family: Arial, sans-serif;
-    }
-    .container {
-      text-align: center;
-      background: #111827;
-      padding: 30px;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    h1 {
-      margin-bottom: 20px;
-      font-size: 1.8rem;
-      color: #22c55e;
-    }
-    .countdown {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      font-size: 1.2rem;
-    }
-    .unit {
-      text-align: center;
-    }
-    .number {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: #22c55e;
-    }
-    .label {
-      font-size: 0.9rem;
-      color: #94a3b8;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#201e1a">
+  <meta name="description" content="Uma contagem regressiva para o próximo outono astronômico no hemisfério sul.">
+  <meta name="color-scheme" content="dark">
+  <title>Contagem para o outono</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="equinocio.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <div class="container">
-    <h1>Contagem regressiva para o outono de 2026</h1>
-    <div class="countdown">
-      <div class="unit">
-        <div class="number" id="days">--</div>
-        <div class="label">Dias</div>
+  <main class="shell">
+    <header class="brand">
+      <img src="icon-192.png" width="33" height="33" alt="">
+      <span>Contagem para o outono</span>
+      <button type="button" id="install" class="install" hidden>Instalar</button>
+    </header>
+    <article class="card" aria-labelledby="title">
+      <div class="hero">
+        <img class="hero-photo" src="outono.webp" alt="Caminho em um bosque de árvores com folhas douradas e alaranjadas" width="1440" height="810">
+        <div class="hero-copy">
+          <div class="eyebrow">Hemisfério sul</div>
+          <h1 id="title">Outono <span id="year">—</span></h1>
+        </div>
       </div>
-      <div class="unit">
-        <div class="number" id="hours">--</div>
-        <div class="label">Horas</div>
+      <div class="content">
+        <section aria-labelledby="countdown-heading">
+          <div class="section-head">
+            <h2 id="countdown-heading">Tempo restante</h2>
+            <span class="live"><span class="live-dot"></span><span id="state-label">Em contagem</span></span>
+          </div>
+          <div class="countdown" id="countdown" role="timer" aria-label="Tempo restante para o outono">
+            <div class="unit"><div class="number" id="days">—</div><div class="label">Dias</div></div>
+            <div class="unit"><div class="number" id="hours">—</div><div class="label">Horas</div></div>
+            <div class="unit"><div class="number" id="minutes">—</div><div class="label">Minutos</div></div>
+            <div class="unit"><div class="number" id="seconds">—</div><div class="label">Segundos</div></div>
+          </div>
+          <div class="celebration" id="celebration" role="status" hidden>
+            <div class="celebration-leaf" aria-hidden="true">🍂</div>
+            <h2>O outono chegou!</h2>
+            <p>Que a nova estação traga belos dias, serenidade e renovação.</p>
+            <p class="next" id="next"></p>
+          </div>
+          <p id="error" role="alert" hidden>Não foi possível calcular a data. Verifique o relógio e o ano do seu dispositivo.</p>
+        </section>
+        <section class="arrival" aria-label="Início do outono">
+          <div>
+            <div class="small-label">Equinócio de março</div>
+            <time id="target-date">—</time>
+          </div>
+          <div class="arrival-clock">
+            <span id="target-hour">—</span>
+            <span class="small-label">Horário de Brasília</span>
+          </div>
+        </section>
+        <section class="journey" aria-labelledby="progress-heading">
+          <div class="section-head">
+            <h2 id="progress-heading">A caminho do outono</h2>
+            <span id="percent" class="percent">—</span>
+          </div>
+          <div class="progress" id="progress" role="progressbar" aria-label="Progresso desde o equinócio de março anterior" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-caption">Progresso desde o início do outono anterior.</p>
+        </section>
       </div>
-      <div class="unit">
-        <div class="number" id="minutes">--</div>
-        <div class="label">Minutos</div>
-      </div>
-      <div class="unit">
-        <div class="number" id="seconds">--</div>
-        <div class="label">Segundos</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const targetDate = new Date(2026, 2, 20, 0, 0, 0); // 20 de março de 2026
-
-    function updateCountdown() {
-      const now = new Date();
-      const diff = targetDate - now;
-
-      if (diff <= 0) {
-        document.querySelector(".container").innerHTML = "<h1>O outono de 2026 já começou 🍂</h1>";
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      document.getElementById("days").textContent = days;
-      document.getElementById("hours").textContent = hours;
-      document.getElementById("minutes").textContent = minutes;
-      document.getElementById("seconds").textContent = seconds;
-    }
-
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-  </script>
-<script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("service-worker.js")
-      .then(() => console.log("Service Worker registrado!"));
-  }
-</script>
+    </article>
+    <footer>
+      <details>
+        <summary>Sobre a contagem e a instalação</summary>
+        <div class="details-body">
+          <p>A contagem utiliza o equinócio de março, que marca o começo astronômico do outono no hemisfério sul. As datas são apresentadas no horário de Brasília, independentemente do seu fuso local.</p>
+          <p id="source-text">Datas de 2025 a 2028: <a href="https://aa.usno.navy.mil/data/Earth_Seasons" target="_blank" rel="noopener noreferrer">US Naval Observatory</a>. De 2029 a 2035: <a href="https://www.timeanddate.com/calendar/seasons.html?n=1440" target="_blank" rel="noopener noreferrer">Time and Date</a>. Horários publicados com precisão de minutos; a contagem termina no minuto informado. De 2036 a 2100, a data é estimada pelo método astronômico de Jean Meeus, com correção estimada de ΔT.</p>
+          <p>Durante as primeiras 24 horas após o equinócio, mostramos uma mensagem de boas-vindas. Depois, a contagem muda automaticamente para o ano seguinte.</p>
+          <p id="install-help">Para instalar no Android, abra a página publicada em HTTPS no Chrome e procure “Instalar app” ou “Adicionar à tela inicial” no menu. Depois da primeira visita completa, a contagem também funciona sem internet.</p>
+        </div>
+      </details>
+    </footer>
+    <noscript>Ative o JavaScript para consultar a contagem regressiva.</noscript>
+  </main>
 </body>
 </html>
